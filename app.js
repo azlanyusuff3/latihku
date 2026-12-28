@@ -403,7 +403,19 @@
   async function clearDataCache(){if(!confirm('Kosongkan cache soalan? Progress tak akan dipadam.'))return;E.clearMemory();state.settings.offlineDownloadedAt='';save(true);try{if('caches'in window)await caches.delete(`latihku-data-v${C.version}`)}catch(err){storageError(err)}toast('Cache dikosongkan');settings()}
   function installApp(){if(installPrompt){installPrompt.prompt();installPrompt.userChoice.finally(()=>installPrompt=null);return}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);toast(ios?'Safari: Share → Add to Home Screen':'Browser menu → Install app / Add to Home Screen')}
   function bindInstall(){document.querySelector('#installBtn')?.addEventListener('click',installApp)}
-  function render(){clearInterval(timerInt);if(!state.profile.onboarded||!state.profile.name)return onboard();if(view==='home')home();else if(view==='learnHub')learningHub();else if(view==='lesson'&&lessonRun)renderLesson();else if(view==='practice')practice();else if(view==='wordMode')WORD.render();else if(view==='pra')praLanding();else if(view==='praSpecial'&&praRun)renderPraSpecial();else if(view==='general')GENERAL.home();else if(view==='games')GAMES.home();else if(view==='flagQuiz')GENERAL.question();else if(view==='flagResult')GENERAL.result();else if(view==='progress')progress();else if(view==='settings')settings();else if(view==='quiz'&&quiz)renderQuiz();else home();bindInstall()}
+  let requestedGame = new URLSearchParams(location.search).get('game');
+  function render(){clearInterval(timerInt);if(!state.profile.onboarded||!state.profile.name)return onboard();
+    if (requestedGame) {
+      const id = requestedGame;
+      requestedGame = null;
+      if (GAMES.getCatalog().some(game => game.id === id)) {
+        view = 'games';
+        (GAMES.openGame || GAMES.home)(id);
+        bindInstall();
+        return;
+      }
+    }
+    if(view==='home')home();else if(view==='learnHub')learningHub();else if(view==='lesson'&&lessonRun)renderLesson();else if(view==='practice')practice();else if(view==='wordMode')WORD.render();else if(view==='pra')praLanding();else if(view==='praSpecial'&&praRun)renderPraSpecial();else if(view==='general')GENERAL.home();else if(view==='games')GAMES.home();else if(view==='flagQuiz')GENERAL.question();else if(view==='flagResult')GENERAL.result();else if(view==='progress')progress();else if(view==='settings')settings();else if(view==='quiz'&&quiz)renderQuiz();else home();bindInstall()}
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});window.addEventListener('appinstalled',()=>toast('LatihKu berjaya dipasang 🎉'));window.addEventListener('beforeunload',()=>{if(view==='quiz'&&quiz){pauseQuestionClock();persistActiveQuiz()}else if(saveTimer)save(true)});document.addEventListener('visibilitychange',()=>{if(view==='quiz'&&quiz){if(document.visibilityState==='hidden'){pauseQuestionClock();persistActiveQuiz()}else{if(quiz.selected===null)startQuestionClock(false);if(state.settings.timer)startTimer()}}if(document.visibilityState==='hidden')save(true)});if('serviceWorker'in navigator)window.addEventListener('load',()=>{let refreshed=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshed){refreshed=true;location.reload()}});navigator.serviceWorker.register(`sw.js?v=${encodeURIComponent(C.version)}`).catch(console.error)});
   render();hydrateMirror();
 })();
