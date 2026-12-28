@@ -540,7 +540,7 @@
       return hub();
     }
     function dispose(){closeTimer();phase2Game?.dispose();phase2Game=null;screen='hub';}
-    return {home:hub,dispose,getCatalog:()=>definitions};
+    return {home:hub,openGame,dispose,getCatalog:()=>definitions};
   }
   window.LATIH_GAMES={catalog:definitions,puzzleTypes,allImages:[...allImages],pieceOptions,countSudokuSolutions,makeSudoku,create};
 })();
